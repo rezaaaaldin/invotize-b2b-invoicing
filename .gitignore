@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Next.js
+.next/
+out/
+build/
+
+# Database & Env
+.env
+.env*.local
+prisma/dev.db
+prisma/dev.db-journal
+
+# Misc
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+ideas.mp4
+ideas-2.png

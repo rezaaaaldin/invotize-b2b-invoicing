@@ -1,0 +1,228 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+:root {
+  --bg-canvas: #f5f6f8;
+  --surface-card: #ffffff;
+  --surface-obsidian: #0b0c0e;
+  --surface-obsidian-elevated: #14161a;
+  --ink-primary: #111214;
+  --ink-secondary: #5c6068;
+  --ink-muted: #8b909a;
+  --border-hairline: rgba(17, 18, 20, 0.06);
+  --border-obsidian: rgba(255, 255, 255, 0.09);
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Serene Monochrome Cards (ideas-2.png) */
+.inv-card {
+  background: var(--surface-card);
+  border-radius: 24px;
+  border: 1px solid var(--border-hairline);
+  box-shadow: 0 2px 12px rgba(17, 18, 20, 0.03), 0 1px 2px rgba(17, 18, 20, 0.02);
+}
+
+.inv-obsidian {
+  background: radial-gradient(circle at 85% 15%, rgba(86, 108, 128, 0.16), transparent 46%),
+    linear-gradient(180deg, #0d0f12 0%, #090a0c 100%);
+  color: #f6f7f9;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 12px 32px rgba(9, 10, 12, 0.22);
+}
+
+/* Signature Atmospheric Mist Gradients (ideas-2.png AI Insight & Program Cards) */
+.inv-mist-hero {
+  background:
+    radial-gradient(circle at 72% 18%, rgba(203, 161, 134, 0.72) 0%, transparent 56%),
+    radial-gradient(circle at 18% 82%, rgba(77, 108, 138, 0.85) 0%, transparent 62%),
+    linear-gradient(135deg, #627d96 0%, #8e9ba6 50%, #738396 100%);
+  color: #ffffff;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 10px 28px rgba(72, 92, 114, 0.16);
+}
+
+.inv-mist-sage {
+  background:
+    radial-gradient(circle at 78% 22%, rgba(160, 174, 114, 0.45) 0%, transparent 58%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.09) 0%, rgba(124, 140, 88, 0.22) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.inv-mist-teal {
+  background:
+    radial-gradient(circle at 22% 18%, rgba(114, 164, 172, 0.4) 0%, transparent 58%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.09) 0%, rgba(82, 122, 130, 0.22) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.inv-mist-copper {
+  background:
+    radial-gradient(circle at 78% 24%, rgba(186, 124, 98, 0.45) 0%, transparent 58%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(132, 86, 72, 0.22) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* Native <dialog> scroll containment & backdrop (modern-web-guidance: dialog & light-dismiss-a-dialog) */
+dialog.inv-dialog {
+  padding: 0;
+  margin: auto;
+  border: 1px solid rgba(17, 18, 20, 0.08);
+  border-radius: 26px;
+  background: #ffffff;
+  color: var(--ink-primary);
+  max-width: min(92vw, 720px);
+  width: 100%;
+  max-height: min(90vh, 860px);
+  box-shadow: 0 28px 80px rgba(11, 12, 14, 0.24);
+}
+
+dialog.inv-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.inv-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.inv-dialog::backdrop {
+  background: rgba(11, 12, 14, 0.44);
+  backdrop-filter: blur(6px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Responsive Data Table with Container Queries (modern-web-guidance: responsive-table) */
+.inv-table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(640px, 72vh);
+  container-type: inline-size;
+}
+
+.inv-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.inv-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: #f9fafb;
+}
+
+.inv-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  background: #ffffff;
+  text-align: left;
+  font-weight: 500;
+}
+
+@container (width < 680px) {
+  .inv-table,
+  .inv-table thead,
+  .inv-table tbody,
+  .inv-table tr,
+  .inv-table th,
+  .inv-table td {
+    display: block;
+  }
+
+  .inv-table thead {
+    display: none;
+  }
+
+  .inv-table tr {
+    margin-block-end: 0.75rem;
+    border: 1px solid var(--border-hairline);
+    border-radius: 16px;
+    padding: 0.75rem 1rem;
+    background: #ffffff;
+  }
+
+  .inv-table tbody th {
+    position: static;
+    padding: 0 0 0.5rem 0;
+    border-bottom: 1px solid var(--border-hairline);
+    margin-bottom: 0.5rem;
+  }
+
+  .inv-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.3rem 0;
+    border: none;
+  }
+
+  .inv-table td[data-label]::before {
+    content: attr(data-label);
+    color: var(--ink-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+}
+
+/* Subtle custom scrollbars for dark lists */
+.obsidian-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.obsidian-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.obsidian-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  dialog.inv-dialog {
+    position: static;
+    border: none;
+    box-shadow: none;
+    max-width: none;
+    max-height: none;
+    background: transparent;
+  }
+  dialog.inv-dialog::backdrop {
+    display: none;
+  }
+  .printable-invoice-sheet,
+  .printable-invoice-sheet * {
+    visibility: visible;
+  }
+  .printable-invoice-sheet {
+    position: fixed;
+    inset: 0;
+    border: none !important;
+    border-radius: 0 !important;
+    background: #ffffff;
+    padding: 20px;
+    z-index: 9999;
+  }
+}

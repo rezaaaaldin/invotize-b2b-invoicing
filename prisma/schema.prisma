@@ -1,0 +1,182 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  // Portable relational schema: switch provider to "postgresql" and update DATABASE_URL for Supabase/Neon
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String     @id @default(cuid())
+  name         String
+  email        String     @unique
+  passwordHash String
+  companyName  String     @default("Invotize Studio")
+  bankName     String     @default("Bank Central Asia (BCA)")
+  bankAccount  String     @default("8290-4412-88 · Invotize Studio")
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  clients      Client[]
+  estimates    Estimate[]
+  invoices     Invoice[]
+}
+
+model Client {
+  id          String     @id @default(cuid())
+  userId      String
+  name        String
+  contactName String
+  email       String
+  phone       String     @default("")
+  industry    String     @default("Technology")
+  address     String     @default("")
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  estimates   Estimate[]
+  invoices    Invoice[]
+
+  @@index([userId])
+}
+
+model Estimate {
+  id                 String         @id @default(cuid())
+  userId             String
+  clientId           String
+  estimateNumber     String
+  title              String
+  status             String         @default("DRAFT") // DRAFT | SENT | ACCEPTED | DECLINED
+  issueDate          DateTime       @default(now())
+  validUntil         DateTime
+  subtotal           Float
+  taxRate            Float          @default(11)
+  taxAmount          Float
+  total              Float
+  notes              String         @default("")
+  convertedInvoiceId String?        @unique
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  user               User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  client             Client         @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  convertedInvoice   Invoice?       @relation("EstimateToInvoice", fields: [convertedInvoiceId], references: [id], onDelete: SetNull)
+  items              EstimateItem[]
+
+  @@unique([userId, estimateNumber])
+  @@index([userId, status])
+  @@index([clientId])
+}
+
+model EstimateItem {
+  id          String   @id @default(cuid())
+  estimateId  String
+  description String
+  quantity    Float    @default(1)
+  unitPrice   Float
+  total       Float
+  order       Int      @default(0)
+
+  estimate    Estimate @relation(fields: [estimateId], references: [id], onDelete: Cascade)
+
+  @@index([estimateId])
+}
+
+model Invoice {
+  id            String             @id @default(cuid())
+  userId        String
+  clientId      String
+  invoiceNumber String
+  title         String
+  status        String             @default("DRAFT") // DRAFT | SENT | VIEWED | PARTIALLY_PAID | PAID | OVERDUE
+  paymentScheme String             @default("FULL")  // FULL | INSTALLMENT
+  subtotal      Float
+  taxRate       Float              @default(11)
+  taxAmount     Float
+  total         Float
+  amountPaid    Float              @default(0)
+  issueDate     DateTime           @default(now())
+  dueDate       DateTime
+  sentAt        DateTime?
+  viewedAt      DateTime?
+  paidAt        DateTime?
+  notes         String             @default("")
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  user           User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  client         Client             @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  sourceEstimate Estimate?          @relation("EstimateToInvoice")
+  items          InvoiceItem[]
+  milestones     PaymentMilestone[]
+  payments       PaymentRecord[]
+  events         InvoiceEvent[]
+
+  @@unique([userId, invoiceNumber])
+  @@index([userId, status])
+  @@index([clientId])
+}
+
+model InvoiceItem {
+  id          String  @id @default(cuid())
+  invoiceId   String
+  description String
+  quantity    Float   @default(1)
+  unitPrice   Float
+  total       Float
+  order       Int     @default(0)
+
+  invoice     Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([invoiceId])
+}
+
+model PaymentMilestone {
+  id          String          @id @default(cuid())
+  invoiceId   String
+  order       Int
+  label       String
+  percentage  Int
+  amount      Float
+  amountPaid  Float           @default(0)
+  dueDate     DateTime
+  status      String          @default("PENDING") // PENDING | PAID | OVERDUE
+  paidAt      DateTime?
+
+  invoice     Invoice         @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  payments    PaymentRecord[]
+
+  @@index([invoiceId])
+}
+
+model PaymentRecord {
+  id          String            @id @default(cuid())
+  invoiceId   String
+  milestoneId String?
+  amount      Float
+  paidAt      DateTime          @default(now())
+  method      String            @default("BANK_TRANSFER") // BANK_TRANSFER | VIRTUAL_ACCOUNT | QRIS
+  referenceNo String            @default("")
+  notes       String            @default("")
+  createdAt   DateTime          @default(now())
+
+  invoice     Invoice           @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  milestone   PaymentMilestone? @relation(fields: [milestoneId], references: [id], onDelete: SetNull)
+
+  @@index([invoiceId])
+}
+
+model InvoiceEvent {
+  id        String   @id @default(cuid())
+  invoiceId String
+  type      String   // CREATED | SENT | VIEWED | DP_PAID | PAYMENT_RECORDED | PAID | OVERDUE
+  label     String
+  createdAt DateTime @default(now())
+
+  invoice   Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([invoiceId])
+}
